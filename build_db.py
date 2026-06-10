@@ -46,7 +46,7 @@ def main():
     
     # 2. 分割文档
     print("\n[2/5] 正在分割文档...")
-    text_splitter = CharacterTextSplitter(separator="。", chunk_size=200, chunk_overlap=20)
+    text_splitter = CharacterTextSplitter(separator="。", chunk_size=500, chunk_overlap=50)
     docs = text_splitter.split_documents(documents)
     print(f"分割后共 {len(docs)} 个文本块")
     
