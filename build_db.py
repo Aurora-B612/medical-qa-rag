@@ -44,9 +44,13 @@ def main():
     
     print(f"共加载 {len(documents)} 个文档对象")
     
-    # 2. 分割文档
+    # 2. 分割文档（chunk_size 已调至 800）
     print("\n[2/5] 正在分割文档...")
-    text_splitter = CharacterTextSplitter(separator="。", chunk_size=500, chunk_overlap=50)
+    text_splitter = CharacterTextSplitter(
+        separator="。",
+        chunk_size=800,      # 从 500 改为 800
+        chunk_overlap=50
+    )
     docs = text_splitter.split_documents(documents)
     print(f"分割后共 {len(docs)} 个文本块")
     
@@ -62,6 +66,7 @@ def main():
     # 4. 创建向量数据库
     print("\n[4/5] 正在创建Chroma向量数据库...")
     persist_directory = "./chroma_db"
+    
     vectordb = Chroma.from_documents(
         documents=docs,
         embedding=embeddings,
