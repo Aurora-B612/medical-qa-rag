@@ -8,4 +8,4 @@ langchain-huggingface
 langchain-text-splitters
 jieba
 rank_bm25
-numpy<2.0gradio
+numpy<2.0
