@@ -2,8 +2,10 @@ chromadb==0.4.22
 sentence-transformers>=2.3.0
 zhipuai==2.0.1
 flask
+requests
 langchain-community
 langchain-huggingface
 langchain-text-splitters
-huggingface-hub>=0.23.0
-numpy<2.0
+jieba
+rank_bm25
+numpy<2.0gradio
