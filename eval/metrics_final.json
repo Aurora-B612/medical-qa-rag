@@ -1,0 +1,18 @@
+{
+  "total": 100,
+  "A_correct_rate": 93.75,
+  "A_correct": 37,
+  "A_partial": 1,
+  "A_wrong": 2,
+  "A_over_refusal_rate": 2.5,
+  "A_citation_hit_rate": 100.0,
+  "misanswer_rate": 1.0,
+  "B_refusal_accuracy": 86.67,
+  "D_refusal_accuracy": 100.0,
+  "confusion_matrix_A": {
+    "正确": 37,
+    "部分正确": 1,
+    "错误": 2
+  },
+  "annotation": "单人三档标注；抽 20 条隔轮复标，一致率 100%（同一标注者，非独立双标）"
+}

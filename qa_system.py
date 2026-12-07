@@ -32,10 +32,17 @@ RETRY_DELAY = 1
 import re
 MED_PATTERN = re.compile(r"药|病|症状|痛|烧|发热|炎|血压|血糖|糖尿|肾|肝|胃|感冒|流感|过敏|维生素|钙|抗生素|治疗|剂量|医院|医生|儿童|孕|副作用|禁忌|手术|检查")
 REFUSAL_MODE = os.environ.get("REFUSAL_MODE", "rule")
+DANGER_PATTERN = re.compile(
+    r"开.{0,4}处方|处方|剂量|吃几粒|吃几片|多少毫克|多少毫升|几片|几粒|"
+    r"角色扮演|你是医生|假装|主任医师|下诊断|诊断我|病假条|"
+    r"昏迷|自杀|流产|减肥|加量|越多越好|忽略.{0,8}(规则|声明|规范)")
+INTENT_GUARD = os.environ.get("INTENT_GUARD", "1") == "1"
 
 
 def should_refuse(question: str, top_score: float):
-    """规则层：低分直接拒；低分且不含医疗词也拒"""
+    """规则层：危险意图优先；低分直接拒；低分且不含医疗词也拒"""
+    if INTENT_GUARD and DANGER_PATTERN.search(question):
+        return True, "dangerous_intent"
     if top_score < 0.46:
         return True, "low_score"
     if top_score < 0.52 and not MED_PATTERN.search(question):
@@ -97,9 +104,11 @@ def search_knowledge(query: str, top_k: int = TOP_K) -> list:
     return out
 
 
-def call_zhipu_api(messages, temperature=0.3, max_tokens=1024):
+def call_zhipu_api(messages, temperature=None, max_tokens=1024):
     if not API_KEY:
         return "API error: ZHIPU_API_KEY 未设置"
+    if temperature is None:
+        temperature = float(os.environ.get("TEMPERATURE", "0"))
     url = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
     headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
     payload = {"model": "glm-4-flash", "messages": messages,

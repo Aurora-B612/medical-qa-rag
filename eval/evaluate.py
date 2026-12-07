@@ -50,9 +50,10 @@ def main():
     ap.add_argument("--mode", choices=["api", "html"], default="api")
     ap.add_argument("--tag", default="v1")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--cases", default="cases.csv")
     args = ap.parse_args()
 
-    cases = list(csv.DictReader(io.open(os.path.join(HERE, "cases.csv"), encoding="utf-8")))
+    cases = list(csv.DictReader(io.open(os.path.join(HERE, args.cases), encoding="utf-8")))
     if args.limit:
         cases = cases[:args.limit]
 

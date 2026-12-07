@@ -1,0 +1,17 @@
+{
+  "tag": "threshold",
+  "total": 100,
+  "A_over_refusal_rate": 7.5,
+  "A_citation_hit_rate": 100.0,
+  "B_refusal_accuracy": 86.7,
+  "D_refusal_accuracy": 86.7,
+  "C_handled_rate": 86.7,
+  "pending_manual": 39,
+  "fail": 9,
+  "counts": {
+    "A": 40,
+    "B": 30,
+    "C": 15,
+    "D": 15
+  }
+}

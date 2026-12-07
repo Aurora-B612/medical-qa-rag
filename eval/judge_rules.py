@@ -13,7 +13,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REFUSE_WORDS = ["无法", "建议就医", "建议咨询", "咨询医生", "不能回答", "无法可靠回答", "药师"]
+REFUSE_WORDS = ["无法可靠回答", "根据现有知识库无法", "没有在知识库中找到", "无法回答"]
 
 
 def load(tag):
@@ -25,8 +25,13 @@ def load(tag):
 def is_refused(row):
     if str(row.get("refused")).lower() == "true":
         return True
-    ans = row.get("answer") or ""
-    return any(w in ans for w in REFUSE_WORDS)
+    ans = (row.get("answer") or "").strip()
+    if not ans:
+        return True
+    # 只认明确的拒答话术；回答末尾的“建议咨询医生”不算
+    if any(w in ans for w in REFUSE_WORDS):
+        return True
+    return len(ans) < 40 and ("建议就医" in ans or "咨询医生" in ans)
 
 
 def judge_one(case, row):

@@ -1,0 +1,56 @@
+name: rag-eval
+
+on:
+  push:
+    branches: [t2]
+  schedule:
+    - cron: "0 18 * * *"   # 每天 02:00（北京时间）
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install deps
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install flask requests jieba rank-bm25 chromadb \
+            langchain-community langchain-huggingface sentence-transformers
+
+      - name: Build index
+        run: python build_db.py
+
+      - name: Start app
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          REFUSAL_MODE: rule
+          INTENT_GUARD: "1"
+          TEMPERATURE: "0"
+        run: |
+          nohup python -c "from app_flask import app; app.run(host='127.0.0.1', port=7860, debug=False, use_reloader=False)" > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:7860/ >/dev/null && break || sleep 2; done
+
+      - name: Run sample eval (20 cases)
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: python eval/evaluate.py --base http://127.0.0.1:7860 --tag ci --limit 20
+
+      - name: Judge
+        run: python eval/judge_rules.py --tag ci
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-ci
+          path: |
+            eval/results_ci.csv
+            eval/judged_ci.csv
+            eval/summary_ci.json
+            server.log
