@@ -1,3 +1,7 @@
 .venv/
 __pycache__/
 chroma_db/
+
+chroma_db_cos/
+*.pyc
+server*.log

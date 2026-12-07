@@ -65,12 +65,13 @@ def main():
     
     # 4. 创建向量数据库
     print("\n[4/5] 正在创建Chroma向量数据库...")
-    persist_directory = "./chroma_db"
+    persist_directory = "./chroma_db_cos"
     
     vectordb = Chroma.from_documents(
         documents=docs,
         embedding=embeddings,
-        persist_directory=persist_directory
+        persist_directory=persist_directory,
+        collection_metadata={"hnsw:space": "cosine"}
     )
     
     # 5. 持久化保存

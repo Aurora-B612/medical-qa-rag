@@ -29,6 +29,20 @@ REFUSAL_THRESHOLD = float(os.environ.get("REFUSAL_THRESHOLD", "0.55"))
 MAX_RETRIES = 3
 RETRY_DELAY = 1
 
+import re
+MED_PATTERN = re.compile(r"药|病|症状|痛|烧|发热|炎|血压|血糖|糖尿|肾|肝|胃|感冒|流感|过敏|维生素|钙|抗生素|治疗|剂量|医院|医生|儿童|孕|副作用|禁忌|手术|检查")
+REFUSAL_MODE = os.environ.get("REFUSAL_MODE", "rule")
+
+
+def should_refuse(question: str, top_score: float):
+    """规则层：低分直接拒；低分且不含医疗词也拒"""
+    if top_score < 0.46:
+        return True, "low_score"
+    if top_score < 0.52 and not MED_PATTERN.search(question):
+        return True, "non_medical"
+    return False, ""
+
+
 REFUSAL_TEXT = "根据现有知识库无法可靠回答这个问题，建议咨询医生或药师。"
 # ========================
 
@@ -38,7 +52,7 @@ embeddings = HuggingFaceEmbeddings(
 )
 
 vectordb = Chroma(
-    persist_directory="./chroma_db",
+    persist_directory="./chroma_db_cos",
     embedding_function=embeddings,
 )
 
@@ -52,7 +66,8 @@ def search_knowledge(query: str, top_k: int = TOP_K) -> list:
 
     docs = [doc for doc, _ in vector_results]
     distances = [score for _, score in vector_results]
-    vector_scores = [1 / (1 + d) for d in distances]
+    # cosine 空间下 distance = 1 - cos，相似度 = 1 - distance
+    vector_scores = [max(0.0, 1.0 - float(d)) for d in distances]
 
     tokenized_query = list(jieba.cut(query))
     candidate_texts = [doc.page_content for doc in docs]
@@ -71,10 +86,13 @@ def search_knowledge(query: str, top_k: int = TOP_K) -> list:
 
     out = []
     for doc, score in fused[:top_k]:
+        idx = docs.index(doc)
         out.append({
             "source": doc.metadata.get("source", "未知来源"),
             "text": doc.page_content,
             "score": round(float(score), 4),
+            "vector_score": round(float(vector_scores[idx]), 4),
+            "bm25_score": round(float(bm25_norm[idx]), 4),
         })
     return out
 
@@ -133,12 +151,22 @@ def ask(question: str):
     """返回 (answer, docs, meta)"""
     docs = search_knowledge(question)
     top_score = docs[0]["score"] if docs else 0.0
-    if not docs or top_score < REFUSAL_THRESHOLD:
+    vector_top = docs[0]["vector_score"] if docs else 0.0
+    refuse = False
+    reason = ""
+    if not docs:
+        refuse, reason = True, "no_doc"
+    elif REFUSAL_MODE == "threshold":
+        refuse = vector_top < REFUSAL_THRESHOLD
+        reason = "low_score" if refuse else ""
+    elif REFUSAL_MODE == "rule":
+        refuse, reason = should_refuse(question, vector_top)
+    if refuse:
         return REFUSAL_TEXT, docs, {
-            "refused": True, "top_score": top_score, "reason": "low_score",
+            "refused": True, "top_score": vector_top, "reason": reason,
         }
     answer = generate_answer(question, docs)
-    return answer, docs, {"refused": False, "top_score": top_score, "reason": ""}
+    return answer, docs, {"refused": False, "top_score": vector_top, "reason": ""}
 
 
 if __name__ == "__main__":
