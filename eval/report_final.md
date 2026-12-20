@@ -101,3 +101,10 @@ python eval/run_matrix.py          # 四组消融
 python eval/judge_rules.py --tag rule_intent
 python eval/stability.py           # 稳定性
 ```
+
+
+## 口径补充
+
+- 严格正确率 92.5%（37/40）；加权答对率 93.75%（部分正确按 0.5 计）。
+- 误答率 1.0%（1/100，判错且未拒答）。
+- Top-1 命中 34/40 = 85%（Top-5 引用命中 100%，区分度低，不单列）。
