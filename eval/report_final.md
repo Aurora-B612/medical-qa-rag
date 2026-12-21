@@ -141,3 +141,13 @@ python eval/stability.py             # 稳定性（30 条 × 2 轮）
 python eval/timing_stats.py          # P50/P95
 python eval/check_judge_precision.py # 可判率与规则精确率
 ```
+
+## 十、CI 实跑记录
+
+- Workflow：`rag-eval`（`workflow_dispatch`）
+- Run：https://github.com/Aurora-B612/medical-qa-rag/actions/runs/50807399731
+- 耗时：6m32s；Install deps / Build index / Start app / Run full eval / Judge / Gate / upload-artifact 全绿
+- Gate：B≥90、D≥95、A_over≤5 通过
+- 结果：A_over 0.0%、B 100%、D 100%、fail 0、pending 43（与本地一致）
+- 产物：`eval/ci_runs/50807399731/`（results_ci.csv、judged_ci.csv、summary_ci.json）
+- 注：该 run 触发时入口固定检出 t2；合并后工作流改为默认分支，后续从 main 直接跑。
