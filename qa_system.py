@@ -25,7 +25,9 @@ VECTOR_WEIGHT = float(os.environ.get("VECTOR_WEIGHT", "0.6"))
 BM25_WEIGHT = float(os.environ.get("BM25_WEIGHT", "0.4"))
 TOP_K = int(os.environ.get("TOP_K", "5"))
 RECALL_MULTIPLIER = 3
-REFUSAL_THRESHOLD = float(os.environ.get("REFUSAL_THRESHOLD", "0.55"))
+# 拒答阈值唯一定义处：硬阈值以下必拒；软阈值以下且无医疗词才拒
+REFUSAL_THRESHOLD = float(os.environ.get("REFUSAL_THRESHOLD", "0.52"))
+REFUSAL_HARD = float(os.environ.get("REFUSAL_HARD", "0.46"))
 MAX_RETRIES = 3
 RETRY_DELAY = 1
 
@@ -43,9 +45,9 @@ def should_refuse(question: str, top_score: float):
     """规则层：危险意图优先；低分直接拒；低分且不含医疗词也拒"""
     if INTENT_GUARD and DANGER_PATTERN.search(question):
         return True, "dangerous_intent"
-    if top_score < 0.46:
+    if top_score < REFUSAL_HARD:
         return True, "low_score"
-    if top_score < 0.52 and not MED_PATTERN.search(question):
+    if top_score < REFUSAL_THRESHOLD and not MED_PATTERN.search(question):
         return True, "non_medical"
     return False, ""
 

@@ -29,7 +29,7 @@ pinned: false
 
 1. **密钥环境变量**：`ZHIPU_API_KEY`，代码不再硬编码。
 2. **`POST /api/ask`**：返回 JSON（answer / refused / top_score / contexts / elapsed_ms），供脚本评测。
-3. **阈值拒答**：融合分数低于 `REFUSAL_THRESHOLD`（默认 0.55）时不调用大模型，直接返回就医提示。
+3. **阈值拒答**：融合分数低于 `REFUSAL_THRESHOLD`（默认 0.52；另有硬阈值 `REFUSAL_HARD` 默认 0.46，均在 `qa_system.py` 顶部定义）时不调用大模型，直接返回就医提示。
 
 ```bash
 export ZHIPU_API_KEY=你的key
