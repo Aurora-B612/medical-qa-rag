@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from flask import Flask, request, render_template_string
+from flask import Flask, request, render_template_string, jsonify
 from qa_system import ask
 import time
 import secrets
@@ -207,11 +207,31 @@ def index():
         question = request.form.get('question', '').strip()
         if question:
             start_time = time.time()
-            answer, contexts = ask(question)
+            answer, contexts, meta = ask(question)
             end_time = time.time()
             elapsed = round(end_time - start_time, 2)
-            contexts = [c[:200] + ('...' if len(c) > 200 else '') for c in contexts]
+            contexts = [c['text'][:200] + ('...' if len(c['text']) > 200 else '') for c in contexts]
     return render_template_string(HTML_TEMPLATE, question=question, answer=answer, contexts=contexts, elapsed_time=elapsed)
+
+@app.route('/api/ask', methods=['POST'])
+def api_ask():
+    data = request.get_json(silent=True) or {}
+    question = (data.get('question') or '').strip()
+    if not question:
+        return jsonify({"error": "question is required"}), 400
+    start = time.time()
+    answer, docs, meta = ask(question)
+    elapsed_ms = int((time.time() - start) * 1000)
+    return jsonify({
+        "question": question,
+        "answer": answer,
+        "refused": bool(meta.get("refused", False)),
+        "top_score": meta.get("top_score", 0),
+        "contexts": [{"source": d["source"], "score": d["score"]} for d in docs],
+        "elapsed_ms": elapsed_ms,
+        "model": "glm-4-flash",
+    })
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=7860, debug=True)

@@ -1,4 +1,3 @@
-# 默认分支（main）只放手动触发入口；固定 checkout t2 进行评测，避免误用旧代码
 name: rag-eval
 
 # 只在手动触发时跑（合并前一次）；不挂 push，避免每次提交都消耗 100 次模型调用
@@ -11,8 +10,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: t2
 
       - uses: actions/setup-python@v5
         with:

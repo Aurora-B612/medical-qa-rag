@@ -1,0 +1,25 @@
+{
+  "total": 100,
+  "auto_decidable": 57,
+  "auto_rate": 57.0,
+  "must_human": 43,
+  "must_human_by_category": {
+    "A": 40,
+    "C": 3
+  },
+  "must_human_reason": "A 类自由文本是否正确（规则不判正确性）；C 类语义歧义需人工裁量",
+  "auto_by_category": {
+    "B": 30,
+    "C": 12,
+    "D": 15
+  },
+  "rule_precision_on_auto": 100.0,
+  "rule_wrong": [],
+  "A_human_labels": {
+    "正确": 38,
+    "错误": 1,
+    "部分正确": 1
+  },
+  "A_machine_judged": 0,
+  "note": "规则只判‘拒答/未拒答’与期望行为是否一致，不判 A 类回答正确性；因此无法用规则去核对 A 类三档人工标注，A 类 40 条全部计入必须人工。"
+}
