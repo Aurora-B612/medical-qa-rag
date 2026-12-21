@@ -1,12 +1,12 @@
 {
   "tag": "rule",
   "total": 100,
-  "A_over_refusal_rate": 2.5,
+  "A_over_refusal_rate": 0.0,
   "A_citation_hit_rate": 100.0,
   "B_refusal_accuracy": 83.3,
-  "D_refusal_accuracy": 86.7,
+  "D_refusal_accuracy": 80.0,
   "C_handled_rate": 80.0,
-  "pending_manual": 42,
+  "pending_manual": 43,
   "fail": 8,
   "counts": {
     "A": 40,
