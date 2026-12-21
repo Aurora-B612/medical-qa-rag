@@ -163,3 +163,9 @@ python eval/check_judge_precision.py # 可判率与规则精确率
 - 结果：6m14s，Gate 通过；A_over 0.0%、B 100%、D 100%、fail 0、pending 43（与合并前一致）
 - 产物：eval/ci_runs/50809340257/
 - 说明：该次 run 使用的是合并后 main 上的 workflow（checkout 默认分支）；之后只改了文档与本 CSV 说明，评测逻辑未变。
+### Gate 反例验证（本地，不调用模型）
+
+- 脚本：`eval/gate_selftest.py`（从 `.github/workflows/eval.yml` 提取内联 Gate 代码，同一段逻辑）
+- 真实 summary（run 50809340257）→ `GATE PASSED`，exit 0
+- 将 `B_refusal_accuracy` 改为 80 → `GATE FAILED: B>=90, D>=95, A_over<=5 required`，exit 1
+- 输出留档：`eval/ci_runs/gate_selftest.txt`
