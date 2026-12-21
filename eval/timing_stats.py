@@ -29,7 +29,8 @@ def stat(rows):
 
 
 rows = load("results_rule_intent.csv")
-out = {"overall": stat(rows), "by_category": {}}
+out = {"overall": stat(rows), "by_category": {},
+       "method": "P50/P95 用 nearest-rank 取上中位：index = round((n-1)*p)（0 基）；全部 100 条的 P50 为排序第 51 位 85ms（两中位数均值为 70ms）"}
 for cat in ("A", "B", "C", "D"):
     out["by_category"][cat] = stat([r for r in rows if r["category"] == cat])
 

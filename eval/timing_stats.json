@@ -41,6 +41,7 @@
       "mean": 31.5
     }
   },
+  "method": "P50/P95 用 nearest-rank 取上中位：index = round((n-1)*p)（0 基）；全部 100 条的 P50 为排序第 51 位 85ms（两中位数均值为 70ms）",
   "v1_vs_v2_verdict": {
     "v1": {
       "A": {
