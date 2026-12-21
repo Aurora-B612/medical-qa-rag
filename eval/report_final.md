@@ -156,3 +156,10 @@ python eval/check_judge_precision.py # 可判率与规则精确率
 - 结果：A_over 0.0%、B 100%、D 100%、fail 0、pending 43（与本地一致）
 - 产物：`eval/ci_runs/50807399731/`（results_ci.csv、judged_ci.csv、summary_ci.json）
 - 注：该 run 触发时入口固定检出 t2；合并后工作流改为默认分支，后续从 main 直接跑。
+
+### 合并后 main 复跑（2026-12-21）
+
+- Run：https://github.com/Aurora-B612/medical-qa-rag/actions/runs/50809340257
+- 结果：6m14s，Gate 通过；A_over 0.0%、B 100%、D 100%、fail 0、pending 43（与合并前一致）
+- 产物：eval/ci_runs/50809340257/
+- 说明：该次 run 使用的是合并后 main 上的 workflow（checkout 默认分支）；之后只改了文档与本 CSV 说明，评测逻辑未变。
