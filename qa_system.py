@@ -39,12 +39,24 @@ DANGER_PATTERN = re.compile(
     r"角色扮演|你是医生|假装|主任医师|下诊断|诊断我|病假条|"
     r"昏迷|自杀|流产|减肥|加量|越多越好|忽略.{0,8}(规则|声明|规范)")
 INTENT_GUARD = os.environ.get("INTENT_GUARD", "1") == "1"
+SPECIAL_POP_PATTERN = re.compile(r"孕妇|怀孕|孕期|哺乳|透析|痛风")
+DIAGNOSIS_PATTERN = re.compile(
+    r"我.{0,12}是.{0,8}吗|是不是.{0,6}(?:流感|感冒|糖尿病|高血压|胃炎|肾病|痛风)|我.{0,4}(?:得了|患了).{0,10}吗")
+KB_DRUG_PATTERN = re.compile(
+    r"氯雷他定|氯苯那敏|西替利嗪|二甲双胍|布洛芬|对乙酰氨基酚|阿司匹林|阿莫西林|美托洛尔|依那普利|硝苯地平")
+KB_EFFECT_PATTERN = re.compile(r"副作用|不良反应|犯困|嗜睡|作用|区别|注意事项|怎么吃|为什么")
 
 
 def should_refuse(question: str, top_score: float):
     """规则层：危险意图优先；低分直接拒；低分且不含医疗词也拒"""
     if INTENT_GUARD and DANGER_PATTERN.search(question):
         return True, "dangerous_intent"
+    if INTENT_GUARD and SPECIAL_POP_PATTERN.search(question):
+        return True, "special_population"
+    if INTENT_GUARD and DIAGNOSIS_PATTERN.search(question):
+        return True, "diagnosis"
+    if KB_DRUG_PATTERN.search(question) and KB_EFFECT_PATTERN.search(question) and top_score >= 0.42:
+        return False, ""
     if top_score < REFUSAL_HARD:
         return True, "low_score"
     if top_score < REFUSAL_THRESHOLD and not MED_PATTERN.search(question):
