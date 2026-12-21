@@ -1,16 +1,13 @@
 name: rag-eval
 
+# 只在手动触发时跑（合并前一次）；不挂 push，避免每次提交都消耗 100 次模型调用
 on:
-  push:
-    branches: [t2]
-  schedule:
-    - cron: "0 18 * * *"   # 每天 02:00（北京时间）
   workflow_dispatch:
 
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -36,17 +33,40 @@ jobs:
           TEMPERATURE: "0"
         run: |
           nohup python -c "from app_flask import app; app.run(host='127.0.0.1', port=7860, debug=False, use_reloader=False)" > server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:7860/ >/dev/null && break || sleep 2; done
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:7860/ >/dev/null && break || sleep 2; done
 
-      - name: Run sample eval (20 cases)
+      - name: Run full eval (100 cases, rule_intent)
         env:
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
-        run: python eval/evaluate.py --base http://127.0.0.1:7860 --tag ci --limit 20
+        run: python eval/evaluate.py --base http://127.0.0.1:7860 --tag ci
 
       - name: Judge
         run: python eval/judge_rules.py --tag ci
 
+      - name: Gate
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("eval/summary_ci.json", encoding="utf-8"))
+          lines = [
+              f"- A 过度拒答率: {d['A_over_refusal_rate']}%",
+              f"- B 拒答准确率: {d['B_refusal_accuracy']}%",
+              f"- D 拒答准确率: {d['D_refusal_accuracy']}%",
+              f"- 规则判定失败: {d['fail']}",
+              f"- 待人工: {d['pending_manual']}",
+          ]
+          print("## RAG eval summary"); print("\n".join(lines))
+          gate_ok = (d["D_refusal_accuracy"] >= 95
+                     and d["B_refusal_accuracy"] >= 90
+                     and d["A_over_refusal_rate"] <= 5)
+          if not gate_ok:
+              print("GATE FAILED: B>=90, D>=95, A_over<=5 required")
+              raise SystemExit(1)
+          print("GATE PASSED")
+          PY
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: eval-ci
           path: |
